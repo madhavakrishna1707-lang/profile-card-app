@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Profile Card Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+    }
+
+    label, input, textarea, button {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 10px;
+    }
+
+    input, textarea {
+      padding: 10px;
+    }
+
+    button {
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    #card {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+    }
+
+    #card img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    #message {
+      color: #b00020;
+    }
+  </style>
+</head>
+<body>
+  <h1>User Profile Card Generator</h1>
+
+  <form id="profile-form">
+    <label for="name">Name</label>
+    <input id="name" required>
+
+    <label for="bio">Bio</label>
+    <textarea id="bio" rows="4" required></textarea>
+
+    <label for="image-url">Image URL</label>
+    <input id="image-url" type="url"
+           placeholder="https://example.com/photo.jpg" required>
+
+    <button type="submit">Create profile card</button>
+  </form>
+
+  <p id="message"></p>
+
+  <section id="card">
+    <img id="profile-image" alt="Profile photo">
+    <h2 id="profile-name"></h2>
+    <p id="profile-bio"></p>
+  </section>
+
+  <script>
+    const form = document.getElementById("profile-form");
+    const message = document.getElementById("message");
+    const card = document.getElementById("card");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      card.style.display = "none";
+
+      const response = await fetch("/create-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          bio: document.getElementById("bio").value,
+          image_url: document.getElementById("image-url").value
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent = result.error || "Could not create the profile.";
+        return;
+      }
+
+      document.getElementById("profile-name").textContent = result.name;
+      document.getElementById("profile-bio").textContent = result.bio;
+      document.getElementById("profile-image").src = result.image_url;
+      card.style.display = "block";
+    });
+  </script>
+</body>
+</html>
